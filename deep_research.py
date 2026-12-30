@@ -253,7 +253,8 @@ class DeepResearcher:
             running_summary = self.summarize_sources(
                 topic, running_summary, search_summary
             )
-            search_query = self.reflect_on_summary(topic, running_summary)
+            if research_loop_count < self.config.max_web_research_loops:
+                search_query = self.reflect_on_summary(topic, running_summary)
 
         final_summary = self.finalize_summary(running_summary, sources_gathered)
         return final_summary
