@@ -286,7 +286,8 @@ class DeepResearcher:
         formatted_text = ""
         for source in unique_sources.values():
             formatted_text += f"Source: {source['title']}\n"
-            formatted_text += f"URL: {source['url']}\n"
+            if source["url"]:
+                formatted_text += f"URL: {source['url']}\n"
             formatted_text += (
                 f"Content: {source['content']}\n"
             )
@@ -305,7 +306,10 @@ class DeepResearcher:
         """Format sources for Markdown output (used in each loop)."""
         formatted_sources = []
         for source in search_results["results"]:
-            formatted_sources.append(f"* **{source['title']}**\n\n    <{source['url']}>")
+            entry = f"* **{source['title']}**"
+            if source["url"]:
+                entry += f"\n\n    <{source['url']}>"
+            formatted_sources.append(entry)
         return "\n".join(formatted_sources)
 
     @staticmethod
@@ -342,11 +346,12 @@ class DeepResearcher:
         response.raise_for_status()
         data = response.json()
         content = data["choices"][0]["message"]["content"]
-        citations = data.get("citations", ["https://perplexity.ai"])
+        citations = data.get("citations") or []
+        title = f"Perplexity Search {perplexity_search_loop_count + 1}"
         results = [
             {
-                "title": f"Perplexity Search {perplexity_search_loop_count + 1}, Source 1",
-                "url": citations[0],
+                "title": f"{title}, Source 1" if citations else f"{title} (no citations)",
+                "url": citations[0] if citations else None,
                 "content": content,
                 "raw_content": content,
             }
@@ -354,7 +359,7 @@ class DeepResearcher:
         for i, citation in enumerate(citations[1:], start=2):
             results.append(
                 {
-                    "title": f"Perplexity Search {perplexity_search_loop_count + 1}, Source {i}",
+                    "title": f"{title}, Source {i}",
                     "url": citation,
                     "content": "See above for full content",
                     "raw_content": None,
