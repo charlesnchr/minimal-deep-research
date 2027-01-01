@@ -33,7 +33,7 @@ class SearchAPI(str, Enum):
 class Configuration(BaseModel):
     """The configurable fields for the research assistant."""
 
-    max_web_research_loops: int = 3
+    max_web_research_loops: int = Field(default=3, ge=1)
     model_id: str = "gpt-4o-mini"
     search_api: SearchAPI = SearchAPI.TAVILY
 
@@ -377,7 +377,7 @@ def main():
     parser.add_argument(
         "--max-loops",
         type=int,
-        help="Maximum number of research iterations (default: 3)",
+        help="Maximum number of research iterations (minimum: 1, default: 3)",
     )
     parser.add_argument(
         "--model-id", help="Name of the LLM model to use (default: gpt-4o-mini)"
@@ -391,6 +391,8 @@ def main():
 
     config_dict = {}
     if args.max_loops is not None:
+        if args.max_loops < 1:
+            parser.error("--max-loops must be at least 1")
         config_dict["max_web_research_loops"] = args.max_loops
     if args.model_id is not None:
         config_dict["model_id"] = args.model_id

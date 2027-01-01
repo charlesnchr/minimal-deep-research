@@ -1,7 +1,28 @@
+import io
 import unittest
+from contextlib import redirect_stderr
 from unittest.mock import Mock, call, patch
 
-from deep_research import Configuration, DeepResearcher
+from deep_research import Configuration, DeepResearcher, main
+
+
+class LoopLimitTests(unittest.TestCase):
+    def test_configuration_requires_at_least_one_search(self):
+        for count in (0, -1):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                Configuration(max_web_research_loops=count)
+
+    @patch("deep_research.DeepResearcher.run_research", return_value="")
+    def test_cli_rejects_nonpositive_limits_before_research(self, run):
+        for count in ("0", "-1"):
+            stderr = io.StringIO()
+            with self.subTest(count=count), redirect_stderr(stderr):
+                argv = ["deep_research.py", "topic", "--max-loops", count]
+                with patch("sys.argv", argv), self.assertRaises(SystemExit) as error:
+                    main()
+                self.assertEqual(error.exception.code, 2)
+                self.assertIn("--max-loops must be at least 1", stderr.getvalue())
+        run.assert_not_called()
 
 
 class ResearchLoopTests(unittest.TestCase):
