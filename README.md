@@ -32,8 +32,11 @@ The core functionality resides in the `DeepResearcher` class, which:
    pip install -r requirements.txt
    ```
 
-3. Add your API keys:
-   Create a `.env` file in the root directory and add your keys (e.g., PERPLEXITY_API_KEY)
+3. Create a `.env` file next to `deep_research.py` and keep it out of version control.
+   Set `OPENAI_API_KEY` for the default model, `gpt-4o-mini`. The model generates queries and summarizes results with either search provider.
+
+   - Tavily is the default. Set `TAVILY_API_KEY` to use your account. The Tavily client also supports rate-limited searches without a key.
+   - To search with Perplexity, set `PERPLEXITY_API_KEY` and pass `--search-api perplexity`.
 
 ## How to Use It
 
@@ -53,8 +56,8 @@ python deep_research.py "What are recent advances in quantum computing?" \
 ### Configuration Options
 
 - **topic:** The research topic to investigate
-- **--max-loops:** How many research iterations to run (default: 3)
-- **--model-id:** Which LLM to use (default: llama-3.3-70b)
+- **--max-loops:** How many research iterations to run (minimum: 1, default: 3)
+- **--model-id:** Which LLM to use (default: gpt-4o-mini)
 - **--search-api:** Pick your search provider - "tavily" or "perplexity" (default: tavily)
 
 ## Acknowledgements
